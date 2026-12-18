@@ -1,0 +1,3 @@
+#!/bin/sh
+# wayshell-launcher — start the Wayshell application launcher.
+exec python3 /usr/lib/wayshell/wayshell/launcher.py "$@"

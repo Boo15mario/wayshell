@@ -1,0 +1,14 @@
+#!/bin/sh
+# wayshell-panel — start the Wayshell panel for MiracleWM.
+#
+# gtk4-layer-shell must be linked before libwayland, or its
+# initialisation from Python fails ("Failed to initialize layer
+# surface ... linked after libwayland") and the panel silently falls
+# back to a plain tiled window. Preloading the library here makes the
+# panel behave the same however it is started; the MiracleWM session
+# config shipped in access-os-config uses the same LD_PRELOAD form.
+if [ -z "$LD_PRELOAD" ] && [ -e /usr/lib64/libgtk4-layer-shell.so.0 ]; then
+    LD_PRELOAD=/usr/lib64/libgtk4-layer-shell.so.0
+    export LD_PRELOAD
+fi
+exec python3 /usr/lib/wayshell/wayshell/panel.py "$@"

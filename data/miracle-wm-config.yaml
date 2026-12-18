@@ -1,0 +1,61 @@
+# MiracleWM session configuration for the Wayshell shell.
+#
+# Install as ~/.config/miracle-wm/config.yaml (the Access OS image
+# seeds exactly this via the access-os-config package's wm/ subtree).
+#
+# MiracleWM's shell is entirely config-driven: the stock shell
+# (DankMaterialShell on QuickShell) is started only from
+# startup_apps via /usr/libexec/miracle-wm-dms-session, and its
+# keybinds are ordinary custom_actions. Shipping this config is
+# therefore all it takes to replace the stock shell — which exposes
+# zero AT-SPI to Orca — with Wayshell:
+#
+#   * startup_apps starts the Wayshell panel instead of
+#     miracle-wm-dms-session, and the two DMS custom_actions
+#     (Super+D spotlight, Super+Shift+E powermenu) are dropped.
+#   * The panel needs gtk4-layer-shell initialised from Python,
+#     which only works with the LD_PRELOAD form below (verified in
+#     the prototype VM tests, 2026-12-17). The wayshell-panel
+#     wrapper also sets LD_PRELOAD itself when it is unset.
+#   * Super+A opens the Wayshell launcher. (In the VM, custom-action
+#     chords sent via QEMU sendkey were passed through to the
+#     focused app — the same happened for the stock Super+D — so
+#     this bind is staged from the spin's own schema but still owed
+#     a bare-metal check. The panel's Applications button is the
+#     verified in-session launch path.)
+#
+# custom_actions entries: {command, action: down, modifiers:
+# [primary|shift|alt|ctrl...], key: KEY_<evdev name>} — "primary"
+# is Super/Logo. startup_apps entries: {command, restart_on_death}.
+
+inner_gaps:
+  x: 10
+  y: 10
+outer_gaps:
+  x: 20
+  y: 20
+resize_jump: 50
+
+default_action_overrides:
+  - name: toggle_floating
+    action: down
+    modifiers:
+      - primary
+      - shift
+    key: KEY_SPACE
+
+custom_actions:
+  - command: wayshell-launcher
+    action: down
+    modifiers:
+      - primary
+    key: KEY_A
+
+startup_apps:
+  - command: env LD_PRELOAD=/usr/lib64/libgtk4-layer-shell.so.0 wayshell-panel
+    restart_on_death: true
+
+border:
+  size: 2
+  color: 0x00ffff99
+  focus_color: 0xff00ffff
