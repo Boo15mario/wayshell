@@ -129,9 +129,18 @@ class PanelCore:
         # "workspace number N" form — verified in the VM: it created a
         # workspace literally named "number". Plain "workspace <name>"
         # is the form that works (also for numeric names like "1").
-        cmd = "workspace %s" % name
+        # Hermes finding #16: the name is therefore strictly
+        # validated by miracle_ipc.build_workspace_command (single
+        # safe token; whitespace/';'/','/quotes rejected) and an
+        # unsafe name is never sent to the compositor.
         try:
-            reply = self.ipc.command(cmd)
+            cmd = miracle_ipc.build_workspace_command(name)
+        except Exception as exc:
+            print("panel: refusing workspace switch: %s" % exc,
+                  file=sys.stderr)
+            return
+        try:
+            reply = self.ipc.switch_workspace(name)
             print("panel: command %r -> %s" % (cmd, json.dumps(reply)))
         except Exception as exc:
             print("panel: command %r failed: %s" % (cmd, exc),
@@ -145,7 +154,13 @@ class PanelCore:
             try:
                 sock = self.ipc.subscribe_workspace_events()
                 while True:
-                    mtype, _payload = miracle_ipc.IPC.read_event(sock)
+                    try:
+                        mtype, _payload = miracle_ipc.IPC.read_event(sock)
+                    except TimeoutError:
+                        # Bounded event wait expired (Hermes #15):
+                        # no event is not a dead endpoint — keep
+                        # listening instead of falling back to polling.
+                        continue
                     if mtype == miracle_ipc.EVENT_WORKSPACE:
                         GLib.idle_add(self.refresh)
             except Exception as exc:

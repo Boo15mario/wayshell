@@ -1,6 +1,6 @@
 Name:           wayshell
 Version:        0.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Accessible GTK shell (panel and launcher) for MiracleWM
 
 License:        MIT
@@ -62,6 +62,16 @@ install -p -m 0644 data/miracle-wm-config.yaml \
 %{_datadir}/wayshell/miracle-wm-config.yaml
 
 %changelog
+* Fri Dec 18 2026 Alek Don Balaberda <alek@boo15mario.com> - 0.1.0-2
+- Fix Hermes review findings: bound all MiracleWM IPC socket
+  operations with connect/read timeouts (and a payload-size cap)
+  so a hung compositor endpoint fails the call instead of freezing
+  the panel, with panel call sites tolerating the failure; and
+  strictly validate workspace names before interpolating them
+  into IPC command strings (MiracleWM does not support i3's
+  "workspace number N" form, so names are validated instead of
+  switched by number).
+
 * Fri Dec 18 2026 Alek Don Balaberda <alek@boo15mario.com> - 0.1.0-1
 - Initial package of Wayshell 0.1.0 for the Access OS COPR: the
   Orca-tested GTK panel, launcher and MiracleWM IPC client from the
